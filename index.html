@@ -109,22 +109,24 @@ header{padding-top:max(8px,env(safe-area-inset-top))}
 .cert{background:#fde8e8;color:#7a1b12;border:1px solid #f0b4b4;border-radius:6px;padding:6px 10px;margin:6px 0;font-size:14px;font-weight:600}
 #hlwrap{margin-top:6px;border:1px solid #cfd8e3;border-radius:6px;background:#fbfcfe}#hlhead{font-size:13px;padding:6px 8px;border-bottom:1px solid #e3e8ef;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #hl{white-space:pre-wrap;font:14px/1.6 -apple-system,system-ui,sans-serif;padding:8px;max-height:40vh;overflow:auto;word-break:break-word}
-.chip{display:inline-block;background:#ffe08a;color:#3d2c00;border:1px solid #d9a400;border-radius:4px;padding:0 4px;margin:1px 0;cursor:pointer;font-weight:600;font-size:13px;min-height:22px}
-.chip.unc{background:#ffd0b0;border-color:#e07a2e}.chip:focus{outline:2px solid #14324f}#keptlist .kchip{display:inline-block;background:#e6f4ea;border:1px solid #6aa97a;border-radius:4px;padding:0 6px;margin:2px;cursor:pointer;font-size:12px}
+#hl .chip{display:inline-block;background:#dbeafe;color:#0b2e59;border:1px solid #3b82f6;border-radius:4px;padding:0 4px;margin:1px 0;cursor:default;font-weight:600;font-size:13px;min-height:22px}
+#hl .chip.unc{background:#fde68a;color:#5a3b00;border-color:#d97706}.chip:focus{outline:2px solid #14324f}#keptlist .kchip{display:inline-block;background:#e6f4ea;border:1px solid #6aa97a;border-radius:4px;padding:0 6px;margin:2px;cursor:pointer;font-size:12px}
 #gate{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:9999;align-items:center;justify-content:center;padding:12px}#gate.on{display:flex}
 #gatebox{background:#fff;border-radius:10px;max-width:560px;width:100%;max-height:85vh;overflow:auto;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.3)}#gatebox h3{margin:0 0 6px;color:#8a1c1c}
 #gatelist{list-style:none;padding:0;margin:8px 0}#gatelist li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid #eee;font-size:14px}#gatelist li small{color:#666}
 #gatebox .gbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#gatebox .gbtns button{min-height:44px;flex:1 1 40%}
 </style></head><body>
-<header><h1>DeID Pad <small id="ver" style="font-size:11px;font-weight:400;opacity:.8">v1.8.0</small></h1>
+<header><h1>DeID Pad <small id="ver" style="font-size:11px;font-weight:400;opacity:.8">v1.9.0</small></h1>
 <button type="button" class="rec" id="rec" title="Start ambient dictation">&#9679; Record</button><button type="button" id="stop" disabled>&#9632; Stop</button><span id="micstat"></span>
 <button type="button" id="scan" title="Scan a paper report with the camera: text is read on this device, nothing is uploaded">&#128247; Scan with camera</button>
 <span id="recind"><i></i>REC <span id="elapsed">00:00</span></span><span id="txstat"></span><button type="button" id="retry" class="hide">Retry failed</button>
 <button type="button" class="p" id="copy">Copy output</button><button type="button" id="clear">Clear all</button><button type="button" id="tog">Show what was removed</button>
+<label title="Off = keep your original layout and wording, only identifiers replaced (plain text, ready for the EMR). On = reorganize into sections."><input type="checkbox" id="tidy"> Tidy into sections</label>
 <label title="Facility names (nursing homes, clinics, hospitals) are removed by default because they narrow down who the patient is."><input type="checkbox" id="keepfac"> Keep facility names (not recommended)</label>
 <label><input type="checkbox" id="ai"> AI note</label>
 <label>Always remove: <input id="names" placeholder="comma-separated names (kept until Clear all)"></label>
 <button type="button" id="queue" class="ok" title="Batch review queue: one card per patient, AI draft, you review and paste">&#9776; Review queue</button><button type="button" id="gear" title="Settings">&#9881; Settings</button><span id="msg" role="status"></span></header>
+<div id="updbar" class="warn hide" role="alert" style="background:#fde68a;border-color:#d97706;font-weight:600"></div>
 <div class="warn">Rule-based, NOT a certified de-identification. Review the output before you share it. Text you enter is saved on this device (browser storage) until you tap Clear all, so keep this device locked and encrypted, and tap Clear all on a shared computer. Audio is sent only to the transcription backend you choose in Settings. Scanned images are read on this device only.</div>
 <details id="knownbox"><summary><b>Redact these exact terms</b> (this session only)</summary>
 <textarea id="known" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="One per line, e.g.
@@ -148,7 +150,7 @@ Sunnybrook Manor"></textarea>
 </div>
 <main><section><h2>Paste (raw clinical text) or dictate</h2><textarea id="in" spellcheck="false" autocomplete="off" placeholder="Paste note, labs, imaging, referral... or press Record"></textarea></section>
 <section><h2>De-identified output (editable)</h2><div class="cert" id="certwarn">Not certified. Glance at the highlighted output before you use it: this tool can miss names, places and dates, and it sometimes removes normal words.</div><textarea id="out" spellcheck="false" autocomplete="off"></textarea>
-<div id="hlwrap"><div id="hlhead"><b id="hlcount">Nothing removed yet.</b><span class="small">Highlighted = removed. Tap a highlight to put the original back.</span><span id="keptlist"></span></div><div id="hl" aria-live="polite"></div></div><div id="llmbar"><b>Send to my AI:</b> <select id="llm" aria-label="AI service"></select><select id="llmdest" aria-label="Project, gem or space"></select><select id="llmprompt" aria-label="Saved instruction"></select>
+<div id="hlwrap"><div id="hlhead"><b id="hlcount">Nothing removed yet.</b><span class="small">Blue = removed. <b style="background:#fde68a">Yellow with ?</b> = the tool was unsure: glance at those spots. To change anything, edit the box above; Copy copies exactly that box.</span><span id="keptlist"></span></div><div id="hl" aria-live="polite"></div></div><div id="llmbar"><b>Send to my AI:</b> <select id="llm" aria-label="AI service"></select><select id="llmdest" aria-label="Project, gem or space"></select><select id="llmprompt" aria-label="Saved instruction"></select>
  <button type="button" id="llmsend" class="p">Send to <span class="llmname">ChatGPT</span> &#9656;</button><button type="button" id="llmcfg">Destinations &amp; instructions&hellip;</button>
  <details><summary class="small">One-time instruction (optional, added before the text this time only; no patient details)</summary><textarea id="llmonce" spellcheck="false"></textarea></details>
  <div class="small">One tap: checks again for identifiers, copies the de-identified text (plus the chosen instruction) and opens your own account. Raw text is never sent.</div><div id="llmmsg" role="status"></div></div></section>
@@ -366,7 +368,10 @@ function lex(){if(LX)return LX;
  STATE_NAMES.forEach(s=>{if(!LOCAL_PLACES.includes(s))places.delete(s);});COUNTRIES.forEach(s=>places.delete(s));
  const placeMulti=new Map();places.forEach((v,p)=>{const w=p.split(' ');if(w.length>1){if(!placeMulti.has(w[0]))placeMulti.set(w[0],[]);placeMulti.get(w[0]).push(w);}});
  placeMulti.forEach(a=>a.sort((x,y)=>y.length-x.length));
- LX={first:S('first'),top:S('firstTop'),lastRank,eng,places,placeMulti,med:S('med')};return LX;}
+ const med=S('med');EXTRA_MED.split(/\s+/).forEach(w=>{if(w)med.add(w);});
+ LX={first:S('first'),top:S('firstTop'),lastRank,eng,places,placeMulti,med};return LX;}
+// v1.9: extra clinical words that must never be treated as names (vascular devices, units, abbreviations seen in real notes)
+const EXTRA_MED='na cl ca mg alb plt hct hgb wbc bun inr ptt ast alt alk ldl hdl tsh ag min mins sec secs hrs wallstent viabahn supera zilver lutonix inpact eluvia jetstream rotarex angiojet penumbra venaseal clarivein varithena closurefast covera lifestent everflex stellarex shockwave hawkone turbohawk diamondback ocelot pantheris misago icast advanta fluency wrapsody perclose proglide angioseal mynx starclose exoseal celt fem-pop fempop iodinated penicillins penicillin sulfa sulfonamides cephalosporins contrast latex mac ali cli clti postop post-op preop pre-op face driver drivers unna profore coban xeroform aquacel mepilex medihoney santyl iodosorb prisma puraply apligraf dermagraft grafix epifix duoderm tegaderm silvadene bactroban mupirocin xarelto eliquis pradaxa savaysa pletal trental zontivity brilinta effient plavix repatha praluent leqvio nexletol jardiance farxiga invokana ozempic trulicity mounjaro victoza rybelsus lantus levemir tresiba toujeo humalog novolog humulin novolin entresto lasix bumex torsemide demadex aldactone spironolactone eplerenone inspra metolazone zaroxolyn keflex vanco vancomycin zosyn cefepime meropenem unasyn doxy doxycycline linezolid zyvox daptomycin';
 
 // ---------- word lists ----------
 const W=s=>new Set(s.split(/\s+/).filter(Boolean));
@@ -596,7 +601,7 @@ function phoneLayer(t,C){let m,re;
  const EXT=new RegExp('^[ \\t]*,?[ \\t]*(?:x|ext\\.?|extension)[ \\t]*(?:\\d{1,6}|(?:'+N99+')(?:[ \\t\\-]+(?:'+N99+'))*)\\b','i');
  C.spans.filter(x=>x.cat==='Phone/Fax').forEach(x=>{const mm=t.slice(x.e,x.e+60).match(EXT);if(mm)C.add(x.s,x.e+mm[0].length,'Phone/Fax',{tok:'PHONE'});});
 }
-const ID_LABEL='(?:mrn|m\\.r\\.n\\.?|medical\\s+record(?:\\s+(?:number|no\\.?|#))?|record\\s*(?:number|no\\.?|#)|chart\\s*(?:number|no\\.?|#)?|acct|account(?:\\s+(?:number|no\\.?|#))?|member\\s*(?:id|number|no\\.?|#)?|subscriber\\s*(?:id|number|#)?|policy\\s*(?:id|number|no\\.?|#)?|group\\s*(?:id|number|no\\.?|#)|insurance\\s*(?:id|number|no\\.?|#)?|medicare(?:\\s+(?:id|number|#|beneficiary\\s+identifier))?|medicaid(?:\\s+(?:id|number|#))?|mbi|ssn|ss#|social(?:\\s+security)?(?:\\s+(?:number|no\\.?|#))?|license(?:\\s+(?:plate|number|no\\.?|#))?|licence|plate(?:\\s+(?:number|#))?|tag(?:\\s+(?:number|#))?|registration|vin|serial(?:\\s+(?:number|no\\.?|#))?|s\\/n|sn|lot(?:\\s+(?:number|#))?|model(?:\\s+(?:number|#))?|udi|device\\s+(?:id|identifier|serial)|claim(?:\\s+(?:number|#))?|case(?:\\s+(?:number|#))?|encounter(?:\\s+(?:id|number|#))?|visit(?:\\s+(?:id|number|#))|csn|fin|har|accession(?:\\s+(?:number|#))?|order(?:\\s+(?:number|#))|passport(?:\\s+(?:number|#))?|npi|dea(?:\\s+(?:number|#))?|patient\\s+(?:id|number|#)|pt\\s+(?:id|#)|id(?:\\s+(?:number|no\\.?|#))?|identifier|badge(?:\\s+(?:number|#))?|employee\\s+(?:id|number|#)|pin|room(?:\\s+(?:number|#))?|bed(?:\\s+#)?)';
+const ID_LABEL='(?:mrn|m\\.r\\.n\\.?|medical\\s+record(?:\\s+(?:number|no\\.?|#))?|record\\s*(?:number|no\\.?|#)|chart\\s*(?:number|no\\.?|#)?|acct|account(?:\\s+(?:number|no\\.?|#))?|member\\s*(?:id|number|no\\.?|#)?|subscriber\\s*(?:id|number|#)?|policy\\s*(?:id|number|no\\.?|#)?|group\\s*(?:id|number|no\\.?|#)|insurance\\s*(?:id|number|no\\.?|#)?|medicare(?:\\s+(?:id|number|#|beneficiary\\s+identifier))?|medicaid(?:\\s+(?:id|number|#))?|mbi|ssn|ss#|social(?:\\s+security)?(?:\\s+(?:number|no\\.?|#))?|license(?:\\s+(?:plate|number|no\\.?|#))?|licence|plate(?:\\s+(?:number|#))?|tag(?:\\s+(?:number|#))?|registration|vin|serial(?:\\s+(?:number|no\\.?|#))?|s\\/n|sn|lot(?:\\s+(?:number|#))?|model(?:\\s+(?:number|#))?|udi|device\\s+(?:id|identifier|serial)|claim(?:\\s+(?:number|#))?|case(?:\\s+(?:number|#))?|encounter(?:\\s+(?:id|number|#))?|visit(?:\\s+(?:id|number|#))|csn|fin|har|accession(?:\\s+(?:number|#))?|order(?:\\s+(?:number|#))|passport(?:\\s+(?:number|#))?|npi|dea(?:\\s+(?:number|#))?|patient\\s+(?:id|number|#)|pt\\s+(?:id|#)|id(?:\\s+(?:number|no\\.?|#))?|identifier|badge(?:\\s+(?:number|#))?|employee\\s+(?:id|number|#)|pin|room(?:\\s+(?:number|#))?|rm\\.?|bed(?:\\s+#)?|resident\\s*(?:id|number|no\\.?|#)|admission\\s*(?:id|number|no\\.?|#)|facility\\s*(?:id|number|#)|beneficiary\\s*(?:id|number|no\\.?|#)|certificate\\s*(?:number|no\\.?|#)?)';
 function idLayer(t,C){let m,re;
  // spelled-out IDs after a label: "serial p m eight eight four two one x", "plate d e four four two one nine"
  {const U='(?:[a-z]|alpha|alfa|bravo|charlie|delta|echo|foxtrot|golf|hotel|india|juliet|juliett|kilo|lima|mike|november|oscar|papa|quebec|romeo|sierra|tango|uniform|victor|whiskey|xray|x-ray|yankee|zulu|zero|oh|one|two|three|four|five|six|seven|eight|nine|\\d)';re=new RegExp('\\b(?:serial|plate|tag|vin|mrn|member|policy|account|license|licence|badge|device|model)(?:\\s+(?:number|no\\.?|num|is|was|#|:))*[ \\t:#]+('+U+'(?:[ \\t\\-]+'+U+'){3,16})\\b','gi');
@@ -780,7 +785,7 @@ function buildToks(t,prot,L,spans){const re=/[A-Za-z\u00C0-\u024F]+(?:[01](?=[A-
   const dF=L.first.has(b)||(parts.length>1&&parts.some(p=>p.length>2&&L.first.has(p)&&L.eng.get(p)!==20));
   const r=L.lastRank.get(b)||(parts.length>1?Math.min.apply(null,parts.map(p=>L.lastRank.get(p)||1e9)):0)||0;const dL=!!r&&r<1e9;
   let med=L.med.has(b)||(parts.length>1&&parts.every(p=>L.med.has(p)||L.eng.has(p))&&parts.some(p=>L.med.has(p)));
-  if(med&&cap==='T'&&(dF||dL)&&!/^(?:buerger|fontaine|leriche|rutherford|siemens|jobst|cane|smoker|slough|echo|lab|endo|portal|insurance|homans|birth)$/.test(b))med=false;
+  if(med&&cap==='T'&&(dF||dL)&&!/^(?:buerger|fontaine|leriche|rutherford|siemens|jobst|cane|smoker|slough|echo|lab|endo|portal|insurance|homans|birth|post-op|pre-op|postop|preop|driver|face|min|mins|contrast|wallstent|unna|allergies|na|cl|ca|mg|alb|plt|hct|hgb|wbc|bun|inr|ptt|ast|alt|alk|ldl|hdl|tsh|ag|aquacel)$/.test(b))med=false;
   const medSuf=!dF&&!dL&&b.length>=6&&MED_SUFFIX.test(b)&&E===0;
   const k={s,e,w,b,cap,poss,E,dF,top:L.top.has(b),dL,r:dL?r:0,med,medSuf,fn:FUNC.has(b),kin:!!KIN[b],ss:sentStart(t,s),line:lines[li],
    digit:false,other:null};
@@ -808,7 +813,7 @@ function nameLayer(t,toks,L,ctx){const N=toks.length;const claim=new Array(N);co
   return k.E<2;}
  function acc0(k,kind){
   if(/^(?:ó|ô|o'|ní|nic|ui|uí|mac|mc|van|von|de|da|di|del|della|le|la|al|el|bin|ibn|ben|st|ste|du|des|der|den)$/i.test(k.w)&&/^(?:kin|title|patient|label|contact|clin)$/.test(kind)){const nx=toks[toks.indexOf(k)+1];if(nx&&/^\.?[ \t]+$/.test(t.slice(k.e,nx.s))&&(nx.cap!=='L'||/[^\x00-\x7f]/.test(nx.w)||nx.dL||nx.E===0)&&!nx.fn&&!nx.other&&!nx.kin&&!TITLE[nx.b]&&nx.b.length>=3)return true;}
-if(hardBad(k)){if(!(kind==='label'&&!k.other&&!k.kin&&!TITLE[k.b]&&!k.med))return false;}
+if(hardBad(k)){const ttlMed=(kind==='title'||kind==='label'||kind==='clin')&&k.med&&k.cap!=='L'&&!k.other&&!k.kin&&!TITLE[k.b]&&!CLIN_W.has(k.b)&&k.b.length>=2&&!/^[A-Z]{2,5}$/.test(k.w)&&(k.dL||k.dF)&&/^(?:mr|mrs|ms|miss|mx|mister|missus|dr)\.?[ \t]+$/i.test(t.slice(Math.max(0,k.s-9),k.s).replace(/^.*?(?=(?:mr|mrs|ms|miss|mx|mister|missus|dr)\.?[ \t]+$)/i,''));if(!ttlMed&&!(kind==='label'&&!k.other&&!k.kin&&!TITLE[k.b]&&!k.med))return false;}
   if(EPONYM_NEXT.has((toks[toks.indexOf(k)+1]||{}).b)&&k.cap!=='L'&&kind!=='label'&&kind!=='title'&&kind!=='clin')return false;
   const lower=k.cap==='L';
   if(lower&&k.fn&&(k.dF||k.dL)&&k.b.length>2&&!/^(?:in|on|at|to|of|for|with|from|by|is|was|and|or|the|an|as|it|has|had|be|so|if|up|out|no|not|but|into|onto|over|under|about|after|before|then|than|this|that|who|all|can|did|does|her|his|him|its|our|now|very|just|also)$/.test(k.b)&&/^(?:kin|title|patient|label|contact|clin)$/.test(kind)&&!hardBad(k)&&lowerOk(toks.indexOf(k)))return true;
@@ -1000,6 +1005,7 @@ function extractPatient(t){t=String(t||'');const NMX="[A-Z][a-zA-Z'\\-]+";let na
  if(!m)m=t.match(new RegExp('\\b(?:[Pp]atient|PATIENT|[Pp]t|PT)(?:\'s)?\\s+(?:[Nn]ame\\s+)?(?:[Ii]s\\s+)?((?:Mr|Mrs|Ms)\\.?\\s+)?('+NMX+'(?:\\s+[A-Z]\\.)?\\s+'+NMX+')'));
  if(m&&/^(?:The|This|His|Her|He|She|Left|Right|Bilateral|Returns|Reports|Presents|Denies|States|Is|Was|Has|Had)$/.test((m[2]||'').split(/\s+/)[0]))m=null;
  if(m)name=(m[2]&&m.length>2?m[2]:m[1]).replace(/[ \t]+/g,' ').replace(/[,\s]+$/,'').trim();
+ {const LBW=/^(?:dob|d\.o\.b\.?|mrn|mr#|ssn|id|age|sex|gender|room|rm|acct|account|csn|fin|har|date|visit|phone|tel|fax|dos|admit|admission|member|policy|insurance|referral|consult|re|regarding|-+|\u2013)$/i;let ws=name.split(' ');while(ws.length&&LBW.test(ws[ws.length-1].replace(/[,:#]+$/,'')))ws.pop();while(ws.length&&LBW.test(ws[0].replace(/[,:#]+$/,'')))ws.shift();name=ws.join(' ').replace(/[,\s]+$/,'').trim();} // v1.9: don't swallow the next label (DOB/MRN/ID) into the name
  if(!name){const m2=t.match(/\b(?:patient|pt)(?:'s)?\s+(?:full\s+)?name\s+(?:is\s+)?([a-z][a-z'\-]+(?:\s+[a-z][a-z'\-]+){1,2})\b/i);if(m2&&!m2[1].split(/\s+/).some(w=>FUNC.has(w.toLowerCase())))name=m2[1];}
  const mm=t.match(/\b(?:MRN|MR#|Medical Record(?: Number| No\.?| #)?)\s*(?:#|No\.?|Number|is)?\s*[:#]?\s*([A-Z0-9][A-Z0-9\-]{3,})/i);
  if(mm&&/\d/.test(mm[1]))mrn=mm[1];return {name,mrn};}
@@ -1131,6 +1137,7 @@ function run(text,opt){opt=opt||{};let t=String(text||'').replace(/\r\n?/g,'\n')
  o+=t.slice(p);
  const pat=A.clusters.find(c=>c.role==='PATIENT');let pname=A.ep.name;
  if(!pname&&pat){const ph=pat.phrases.slice().sort((a,b)=>b.ids.length-a.ids.length)[0];if(ph)pname=t.slice(A.toks[ph.ids[0]].s,A.toks[ph.ids[ph.ids.length-1]].e);}
+ if(pname){const LBW=/^(?:dob|mrn|ssn|id|age|sex|referral|consult|re|regarding|-+)$/i;let ws=String(pname).split(/\s+/);while(ws.length&&LBW.test(ws[0]))ws.shift();while(ws.length&&LBW.test(ws[ws.length-1]))ws.pop();pname=ws.join(' ');}
  const body=format(o);
  const demo='Demographics (non-identifying): age '+(ageStr||'unknown')+', sex '+(sex||'unknown');
  Object.keys(found).forEach(k=>found[k]=[...found[k]]);
@@ -1164,7 +1171,7 @@ function spans(text,opt){opt=opt||{};const t=String(text||'').replace(/\r\n?/g,'
 // Strict by default: uncertain hits also count. Returns {ok, items:[{category,value,uncertain}]}.
 function leakCheck(text,opt){opt=opt||{};let s;try{s=String(text==null?'':text);}catch(e){return {ok:false,items:[{category:'Engine error',value:'unreadable text',uncertain:false}]};}if(!s.trim())return {ok:true,items:[]};
  let sp;try{sp=spans(s,{noCommit:true,keepFacilities:opt.keepFacilities,known:opt.known,alwaysRemove:opt.alwaysRemove,patientName:opt.patientName,keep:opt.keep,noExtract:false,refDate:opt.refDate});}catch(e){return {ok:false,items:[{category:'Engine error',value:String(e&&e.message||e),uncertain:false}]};}
- const seen=new Set();const items=[];sp.forEach(x=>{if(x.cat==='Ages 90+'&&/^90\+$/.test(x.value))return;if(opt.lenient&&x.uncertain)return;if(/^Demographics$/i.test(x.value))return;
+ const seen=new Set();const items=[];sp.forEach(x=>{if(x.cat==='Ages 90+'&&/^90\+$/.test(x.value))return;if(opt.lenient&&x.uncertain)return;if(/^Demographics$/i.test(x.value))return;if(x.cat==='Names'&&/^[a-z]+$/.test(x.value)&&FUNC.has(x.value)&&!FUNCNAME.has(x.value))return; // v1.9: a lowercase 'an'/'the' is never a name (stops false Copy blocks)
   const k=x.cat+'|'+x.value.toLowerCase();if(seen.has(k))return;seen.add(k);items.push({category:x.cat,value:x.value,uncertain:x.uncertain});});
  return {ok:!items.length,items};}
 function detect(text,opt){return leakCheck(text,opt).items.map(x=>({category:x.category,value:x.value,uncertain:x.uncertain}));}
@@ -1492,7 +1499,7 @@ const isScanImage=f=>!!f&&(SCAN_TYPES.test(f.type||'')||(!f.type&&/\.(png|jpe?g|
 // Only an explicit allowlist of text fields and checkboxes is stored. Never API keys, PINs, audio, images or OCR word boxes.
 const DRAFT_KEY='deidpad.draft.v1',DRAFT_PREFS_KEY='deidpad.draftprefs.v1',DRAFT_VER=1;
 const DRAFT_TEXT=['in','out','soap','names','pname','pmrn','malabel','docid','prog','lastGenSrc'];
-const DRAFT_BOOL=['pnameDirty','pmrnDirty','ai','fac','keepfac','progmode','incphi','nhdr','att_externalRecords','att_imaging','att_procedure','att_coordination'];
+const DRAFT_BOOL=['tidy','pnameDirty','pmrnDirty','ai','fac','keepfac','progmode','incphi','nhdr','att_externalRecords','att_imaging','att_procedure','att_coordination'];
 const DRAFT_CHOICE={tpl:/^(soap|em)$/,dest:/^(share|sharetext|helper|onedrive|download)$/,nfmt:/^(md|txt|docx)$/};
 const DRAFT_CONTENT=['in','out','soap','names','pname','pmrn','malabel','docid','prog'];
 const DRAFT_MAX=4e6; // stay well under the ~5 MB localStorage quota
@@ -1541,7 +1548,7 @@ if(typeof module!=='undefined')module.exports=DeIDTx;
 <label><input type="checkbox" id="llmconfirm"> Show the safety notice before every send</label> <button type="button" id="llmresetack">Show the safety notice again next time</button></fieldset>
 <button type="button" class="p" id="llmsetclose">Done</button></div></div><div id="llmtoast" role="status" aria-live="polite"></div>
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gatetitle"><div id="gatebox"><h3 id="gatetitle">Stopped: possible identifiers</h3><div id="gatewhat" class="small"></div>
-<ul id="gatelist"></ul><div class="small">Nothing was copied, sent or saved. Redact them (recommended), or mark one as "not an identifier" if it is a normal word.</div>
+<ul id="gatelist"></ul><div class="small">Nothing was copied, sent or saved. Tap "Redact all and continue" (recommended), or Cancel and edit the right-hand box yourself.</div>
 <div class="gbtns"><button type="button" class="p" id="gateredact">Redact all and continue</button><button type="button" id="gatecancel">Cancel</button></div></div></div>
 <script>
 /*FIDELITY-START*/
@@ -2385,8 +2392,9 @@ function persist(){try{if(remember)localStorage.setItem(LS,JSON.stringify(cfg));
 const say=(t,ms)=>{$('msg').textContent=t;if(ms)setTimeout(()=>{if($('msg').textContent===t)$('msg').textContent='';},ms);};
 
 // ---- de-identification (unchanged behaviour) ----
-function go(){const r=DeID.run($('in').value,{alwaysRemove:$('names').value.split(','),keepFacilities:$('keepfac').checked,patientName:$('pname').value,noCommit:true});
- $('out').value=$('in').value.trim()?r.text:'';last=r.removed;lastMap=r.tokenMap||{};render();renderHl();
+function go(){let r;try{r=DeID.run($('in').value,{alwaysRemove:$('names').value.split(','),keepFacilities:$('keepfac').checked,patientName:$('pname').value,noCommit:true});}
+ catch(e){$('out').value='';last={};lastMap={};render();renderHl();say('De-identification error, nothing shown. Reload the page.',8000);return;} // fail-closed: never leave old or raw text on the right
+ $('out').value=$('in').value.trim()?($('tidy').checked?r.text:r.body.replace(/^\n+/,'')):'';last=r.removed;lastMap=r.tokenMap||{};render();renderHl();
  lastPatient=r.patient||lastPatient;
  if(!$('pname').dataset.dirty&&r.patient)$('pname').value=r.patient.name||'';
  if(!$('pmrn').dataset.dirty&&r.patient)$('pmrn').value=r.patient.mrn||'';saveSoon();}
@@ -2397,6 +2405,7 @@ function render(){const el=$('removed');el.textContent='';const ks=Object.keys(l
 const deb=()=>{clearTimeout(tm);tm=setTimeout(go,250);};
 ['input','paste'].forEach(e=>$('in').addEventListener(e,deb));$('names').addEventListener('input',deb);
 $('keepfac').addEventListener('change',()=>{DeID.setSession({keepFacilities:$('keepfac').checked});go();});
+$('tidy').addEventListener('change',go);
 // ---- v1.7: session-only known terms, highlighted output with one-tap un-redact, leak gate ----
 let lastMap={},keptVals=[];
 const syncSession=()=>DeID.setSession({known:$('known').value,keep:keptVals,keepFacilities:$('keepfac').checked,stable:true});
@@ -2405,9 +2414,9 @@ function commitTokens(){try{if($('in').value.trim())DeID.run($('in').value,{alwa
 $('known').addEventListener('input',()=>{syncSession();deb();});
 function renderHl(){const el=$('hl'),t=$('out').value;el.textContent='';const re=/\[([A-Z][A-Z0-9+\- ]*\??)\]/g;let m,p=0,n=0;const by={};
  while((m=re.exec(t))){el.appendChild(document.createTextNode(t.slice(p,m.index)));const tok=m[0],info=lastMap[tok];
-  const b=document.createElement('button');b.type='button';b.className='chip'+(/\?\]$/.test(tok)?' unc':'');b.textContent=tok;
-  if(info){n++;const c=info.cat||'Other';by[c]=(by[c]||0)+1;b.title='Removed '+c+(info.uncertain?' (uncertain)':'')+'. Tap to put the original back.';b.setAttribute('aria-label','Removed '+c+'. Tap to put it back');b.onclick=()=>unredact(tok);}
-  else{b.disabled=true;b.title='Placeholder';}
+  const b=document.createElement('span');b.className='chip'+(/\?\]$/.test(tok)||(info&&info.uncertain)?' unc':'');b.textContent=tok;
+  if(info){n++;const c=info.cat||'Other';by[c]=(by[c]||0)+1;b.title='Removed '+c+(info.uncertain?' (uncertain: check this spot)':'');}
+  else{b.title='Placeholder';}
   el.appendChild(b);p=m.index+tok.length;}
  el.appendChild(document.createTextNode(t.slice(p)));
  const cats=Object.keys(by).map(c=>by[c]+' '+c.toLowerCase()).join(', ');
@@ -2425,7 +2434,7 @@ function gate(what,getText,setText,proceed){let lc;try{lc=DeID.leakCheck(getText
  gatePending={what,getText,setText,proceed,items:lc.items};$('gatewhat').textContent=what+' was stopped because the leak check found '+lc.items.length+' possible identifier'+(lc.items.length>1?'s':'')+':';
  const ul=$('gatelist');ul.textContent='';lc.items.forEach(it=>{const li=document.createElement('li');const sp=document.createElement('span');sp.innerHTML='';const b=document.createElement('b');b.textContent=it.value;sp.appendChild(b);
   const sm=document.createElement('small');sm.textContent=' '+it.category+(it.uncertain?' (uncertain)':'');sp.appendChild(sm);li.appendChild(sp);
-  if(it.category!=='Engine error'){const k=document.createElement('button');k.type='button';k.textContent='Not an identifier';k.onclick=()=>{if(!keptVals.includes(it.value))keptVals.push(it.value);syncSession();li.remove();gatePending.items=gatePending.items.filter(x=>x!==it);if(!gatePending.items.length){closeGate();const g=gatePending;gatePending=null;gate(g.what,g.getText,g.setText,g.proceed);}};li.appendChild(k);}
+  if(false){const k=document.createElement('button');k.type='button';k.textContent='Not an identifier';k.onclick=()=>{if(!keptVals.includes(it.value))keptVals.push(it.value);syncSession();li.remove();gatePending.items=gatePending.items.filter(x=>x!==it);if(!gatePending.items.length){closeGate();const g=gatePending;gatePending=null;gate(g.what,g.getText,g.setText,g.proceed);}};li.appendChild(k);}
   ul.appendChild(li);});
  $('gateredact').disabled=lc.items.some(i=>i.category==='Engine error')||!setText;$('gate').classList.add('on');$('gateredact').focus();}
 function closeGate(){$('gate').classList.remove('on');}
@@ -2713,7 +2722,7 @@ function wipe(){stopRec(true);try{ctl.abort();}catch(e){}ctl=new AbortController
 // ---- draft persistence: entered text survives refresh / tab discard / relaunch until Clear all ----
 // localStorage key deidpad.draft.v1, allowlisted fields only (DeIDTx.draftPick). No keys/PIN, audio, images or OCR boxes.
 function snap(){const s={};['in','out','soap','names','pname','pmrn','malabel','docid','prog'].forEach(k=>s[k]=$(k).value);s.lastGenSrc=lastGenSrc;
- s.pnameDirty=!!$('pname').dataset.dirty;s.pmrnDirty=!!$('pmrn').dataset.dirty;['ai','keepfac','progmode','incphi','nhdr'].forEach(k=>s[k]=$(k).checked);
+ s.pnameDirty=!!$('pname').dataset.dirty;s.pmrnDirty=!!$('pmrn').dataset.dirty;['ai','keepfac','tidy','progmode','incphi','nhdr'].forEach(k=>s[k]=$(k).checked);
  document.querySelectorAll('[data-att]').forEach(c=>s['att_'+c.dataset.att]=c.checked);s.tpl=$('tpl').value;s.dest=$('dest').value;s.nfmt=$('nfmt').value;return s;}
 const hhmm=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 function updDraftStat(){const el=$('draftstat');el.classList.toggle('err',!!saveErr);
@@ -2732,11 +2741,11 @@ function restoreDraft(){autoH=DeIDTx.draftAutoClearHours(localStorage);let r=nul
  if(r&&r.state){const s=r.state;restoring=true;
   try{['in','out','soap','names','pname','pmrn','malabel','docid','prog'].forEach(k=>{if(s[k]!=null)$(k).value=s[k];});
    $('pname').dataset.dirty=s.pnameDirty?'1':'';$('pmrn').dataset.dirty=s.pmrnDirty?'1':'';
-   ['ai','keepfac','progmode','incphi','nhdr'].forEach(k=>{if(typeof s[k]==='boolean')$(k).checked=s[k];});
+   ['ai','keepfac','tidy','progmode','incphi','nhdr'].forEach(k=>{if(typeof s[k]==='boolean')$(k).checked=s[k];});
    document.querySelectorAll('[data-att]').forEach(c=>{const v=s['att_'+c.dataset.att];if(typeof v==='boolean')c.checked=v;});
    ['tpl','dest','nfmt'].forEach(k=>{if(s[k])$(k).value=s[k];});lastGenSrc=s.lastGenSrc||'';
    $('soapsec').classList.toggle('hide',!$('ai').checked);
-   if($('in').value.trim()){go();if(s.out!=null)$('out').value=s.out;} // regenerate (removed panel, patient), keep any edits made in the output pane
+   if($('in').value.trim()){go();if(s.out!=null){let ok=false;try{ok=DeID.leakCheck(s.out,gateOpt()).ok;}catch(e){}if(ok)$('out').value=s.out;renderHl();}} // regenerate (removed panel, patient), keep any edits made in the output pane
   }finally{restoring=false;}
   lastSig=JSON.stringify(DeIDTx.draftPick(snap())||{});savedAt=r.savedAt||Date.now();if(DeIDTx.draftPick(snap()))saveNow();}
  updDraftStat();}
@@ -3057,4 +3066,24 @@ if(!rememberInstr)try{localStorage.removeItem(PLS);}catch(e){}
 preloadMsal();micStatus();
 })();
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});</script></body></html>
+<script>
+// v1.9 update logic: the service worker is network-first, so a fresh copy loads whenever there is signal.
+// The page also asks the server which version is current; if this copy is older it says so and offers a one-tap update.
+var APP_VERSION='1.9.0';
+(function(){
+ function bar(html){var b=document.getElementById('updbar');if(!b)return;b.innerHTML=html;b.classList.toggle('hide',!html);}
+ function busy(){var r=document.getElementById('stop');return r&&!r.disabled;} // recording in progress
+ window.deidHardUpdate=function(){var p=[];try{if(navigator.serviceWorker)p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}));}catch(e){}
+  try{if(window.caches)p.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x);}));}));}catch(e){}
+  Promise.all(p).catch(function(){}).then(function(){location.replace(location.pathname+'?v='+Date.now());});};
+ function check(){if(location.protocol!=='https:'&&location.hostname!=='localhost')return;
+  fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+   if(j&&j.version&&j.version!==APP_VERSION){bar('A newer DeID Pad (v'+j.version+') is available. This screen is v'+APP_VERSION+'. Your text is saved. <button type="button" onclick="deidHardUpdate()">Update now</button>');
+    if(!busy())deidHardUpdate();}else bar('');}).catch(function(){});}
+ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(reg){
+   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){try{reg.update();}catch(e){}check();}});}).catch(function(){});
+  var reloaded=false,hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',function(){if(reloaded||!hadCtl||busy())return;reloaded=true;location.reload();});}
+ check();
+})();
+</script></body></html>
